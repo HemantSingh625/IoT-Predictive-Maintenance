@@ -1,0 +1,46 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Machine {
+  id        String   @id @default(uuid())
+  name      String
+  type      String   // e.g., "Hydraulic Press"
+  location  String
+  status    String   // e.g., "active", "maintenance", "offline"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sensors   SensorData[]
+  tickets   MaintenanceTicket[]
+}
+
+model SensorData {
+  id          String   @id @default(uuid())
+  machineId   String
+  machine     Machine  @relation(fields: [machineId], references: [id])
+  timestamp   DateTime @default(now())
+  
+  temperature Float
+  vibration   Float
+  pressure    Float    // Important for Hydraulic Press
+  
+  anomalyScore Float?  // Score from ML model
+  isAnomaly   Boolean  @default(false)
+}
+
+model MaintenanceTicket {
+  id          String   @id @default(uuid())
+  machineId   String
+  machine     Machine  @relation(fields: [machineId], references: [id])
+  status      String   // "open", "in-progress", "resolved"
+  description String
+  priority    String   // "low", "medium", "high", "critical"
+  createdAt   DateTime @default(now())
+  resolvedAt  DateTime?
+}
